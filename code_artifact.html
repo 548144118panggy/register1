@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ทะเบียนหนังสือรับภายนอก สำนักส่งเสริมวิชาการและงานทะเบียน</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --danger: #dc2626;
+      --danger-hover: #b91c1c;
+      --danger-soft: #fef2f2;
+      --warning-bg: #fef3c7;
+      --warning-text: #92400e;
+      --warning-border: #fde68a;
+      --info-bg: #dbeafe;
+      --info-text: #1e40af;
+      --info-border: #bfdbfe;
+      --success-bg: #d1fae5;
+      --success-text: #065f46;
+      --success-border: #a7f3d0;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 10px 25px -5px rgba(15, 23, 42, 0.12), 0 8px 10px -6px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Noto Sans Thai', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .header-title-group h1 {
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .header-title-group p {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background-color 0.15s, border-color 0.15s, opacity 0.15s, transform 0.05s;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background-color: var(--surface-alt);
+    }
+
+    .btn-danger {
+      background-color: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background-color: var(--danger-hover);
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.82rem;
+      border-radius: 6px;
+    }
+
+    .btn-outline-primary {
+      background-color: var(--primary-soft);
+      color: var(--primary);
+      border-color: #bfdbfe;
+    }
+
+    .btn-outline-primary:hover:not(:disabled) {
+      background-color: #dbeafe;
+    }
+
+    .btn-outline-danger {
+      background-color: var(--danger-soft);
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+
+    .btn-outline-danger:hover:not(:disabled) {
+      background-color: #fee2e2;
+    }
+
+    /* Alert Banner */
+    .alert {
+      display: none;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: var(--radius);
+      margin-bottom: 20px;
+      font-size: 0.92rem;
+      border: 1px solid;
+    }
+
+    .alert.show {
+      display: flex;
+    }
+
+    .alert-error {
+      background-color: var(--danger-soft);
+      color: #991b1b;
+      border-color: #fecaca;
+    }
+
+    .alert-warning {
+      background-color: var(--warning-bg);
+      color: var(--warning-text);
+      border-color: var(--warning-border);
+    }
+
+    .alert-close {
+      background: none;
+      border: none;
+      color: inherit;
+      font-size: 1.2rem;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0 4px;
+    }
+
+    /* Summary Cards */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .summary-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .summary-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot-all { background-color: #475569; }
+    .dot-pending { background-color: #d97706; }
+    .dot-progress { background-color: #2563eb; }
+    .dot-done { background-color: #059669; }
+
+    .summary-count {
+      font-size: 1.85rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    /* Card */
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background-color: var(--surface);
+    }
+
+    .card-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .card-body {
+      padding: 20px;
+    }
+
+    /* Form */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group.full-width {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .required {
+      color: var(--danger);
+    }
+
+    input[type="text"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      color: var(--text);
+      background-color: var(--surface);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input[type="text"]:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 82px;
+    }
+
+    input[type="file"] {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px dashed #cbd5e1;
+      border-radius: 8px;
+      background-color: var(--surface-alt);
+      font-family: inherit;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .helper-text {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .form-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    /* Filter Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .search-box {
+      flex: 1 1 240px;
+      min-width: 200px;
+    }
+
+    .filter-select {
+      flex: 0 0 200px;
+    }
+
+    /* Table */
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 820px;
+    }
+
+    th, td {
+      padding: 13px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+      vertical-align: top;
+    }
+
+    th {
+      background-color: var(--surface-alt);
+      font-weight: 600;
+      color: var(--text-muted);
+      font-size: 0.83rem;
+      white-space: nowrap;
+    }
+
+    tbody tr:hover {
+      background-color: #f8fafc;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .detail-cell {
+      max-width: 260px;
+      word-break: break-word;
+      color: #334155;
+    }
+
+    .nowrap {
+      white-space: nowrap;
+    }
+
+    /* Status Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: 1px solid;
+      white-space: nowrap;
+    }
+
+    .badge-pending {
+      background-color: var(--warning-bg);
+      color: var(--warning-text);
+      border-color: var(--warning-border);
+    }
+
+    .badge-progress {
+      background-color: var(--info-bg);
+      color: var(--info-text);
+      border-color: var(--info-border);
+    }
+
+    .badge-done {
+      background-color: var(--success-bg);
+      color: var(--success-text);
+      border-color: var(--success-border);
+    }
+
+    .row-actions {
+      display: flex;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    /* Loading & Empty States */
+    .loading-state,
+    .empty-state {
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 22px;
+      height: 22px;
+      border: 3px solid #cbd5e1;
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      vertical-align: middle;
+      margin-right: 8px;
+    }
+
+    .spinner-sm {
+      width: 15px;
+      height: 15px;
+      border-width: 2px;
+      border-color: rgba(255, 255, 255, 0.4);
+      border-top-color: #ffffff;
+      margin-right: 4px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal {
+      background-color: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-lg);
+      width: 100%;
+      max-width: 600px;
+      max-height: 92vh;
+      overflow-y: auto;
+      animation: fadeIn 0.15s ease-out;
+    }
+
+    .modal-sm {
+      max-width: 440px;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.97); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 1.4rem;
+      line-height: 1;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+
+    .modal-body {
+      padding: 20px;
+    }
+
+    .modal-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      background-color: var(--surface-alt);
+    }
+
+    .current-file-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      background-color: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.85rem;
+      margin-bottom: 6px;
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 1100;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: calc(100vw - 32px);
+    }
+
+    .toast {
+      background-color: #0f172a;
+      color: #ffffff;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      animation: slideUp 0.2s ease-out;
+    }
+
+    .toast-success {
+      background-color: #065f46;
+    }
+
+    .toast-error {
+      background-color: #991b1b;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .summary-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding: 16px 12px 36px;
+      }
+
+      .header-title-group h1 {
+        font-size: 1.35rem;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .filter-select {
+        flex: 1 1 100%;
+      }
+
+      .form-actions .btn,
+      .modal-footer .btn {
+        flex: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-title-group">
+        <h1>ทะเบียนหนังสือรับภายนอก สำนักส่งเสริมวิชาการและงานทะเบียน</h1>
+        <p>บันทึก ค้นหา อัปเดตสถานะ และจัดการเอกสารคำร้องนักศึกษา</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="refreshBtn" class="btn btn-secondary">รีเฟรชข้อมูล</button>
+      </div>
+    </header>
+
+    <!-- Error / Config Alert -->
+    <div id="alertBanner" class="alert" role="alert">
+      <div id="alertMessage"></div>
+      <button type="button" id="alertCloseBtn" class="alert-close" aria-label="ปิดการแจ้งเตือน">&times;</button>
+    </div>
+
+    <!-- Summary Cards -->
+    <section class="summary-grid" aria-label="สรุปจำนวนคำร้องตามสถานะ">
+      <div class="summary-card">
+        <span class="summary-label"><span class="dot dot-all"></span>คำร้องทั้งหมด</span>
+        <span class="summary-count" id="countAll">0</span>
+      </div>
+      <div class="summary-card">
+        <span class="summary-label"><span class="dot dot-pending"></span>รอดำเนินการ</span>
+        <span class="summary-count" id="countPending">0</span>
+      </div>
+      <div class="summary-card">
+        <span class="summary-label"><span class="dot dot-progress"></span>กำลังดำเนินการ</span>
+        <span class="summary-count" id="countProgress">0</span>
+      </div>
+      <div class="summary-card">
+        <span class="summary-label"><span class="dot dot-done"></span>เสร็จสิ้น</span>
+        <span class="summary-count" id="countDone">0</span>
+      </div>
+    </section>
+
+    <!-- Add Request Form -->
+    <section class="card" aria-label="ฟอร์มเพิ่มชื่อเรื่องหนังสือ">
+      <div class="card-header">
+        <h2 class="card-title">เพิ่มชื่อเรื่องหนังสือ</h2>
+      </div>
+      <div class="card-body">
+        <form id="createForm">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="createStudentCode">เลขที่หนังสือ <span class="required">*</span></label>
+              <input type="text" id="createStudentCode" name="student_code" placeholder="เช่น ศธ 0521.1/1234" required />
+            </div>
+            <div class="form-group">
+              <label for="createStudentName">วันที่รับหนังสือ <span class="required">*</span></label>
+              <input type="text" id="createStudentName" name="student_name" placeholder="เช่น 9 ธ.ค. 2569" required />
+            </div>
+            <div class="form-group">
+              <label for="createRequestType">ชื่อเรื่อง <span class="required">*</span></label>
+              <input type="text" id="createRequestType" name="request_type" placeholder="ระบุชื่อเรื่องหนังสือ" required />
+            </div>
+            <div class="form-group">
+              <label for="createStatus">สถานะ <span class="required">*</span></label>
+              <select id="createStatus" name="status" required>
+                <option value="รอดำเนินการ">รอดำเนินการ</option>
+                <option value="กำลังดำเนินการ">กำลังดำเนินการ</option>
+                <option value="เสร็จสิ้น">เสร็จสิ้น</option>
+              </select>
+            </div>
+            <div class="form-group full-width">
+              <label for="createDetail">รายละเอียดคำร้อง</label>
+              <textarea id="createDetail" name="detail" placeholder="ระบุรายละเอียดเพิ่มเติมของคำร้อง (ถ้ามี)"></textarea>
+            </div>
+            <div class="form-group full-width">
+              <label for="createFile">แนบไฟล์เอกสาร (PDF ไม่บังคับ)</label>
+              <input type="file" id="createFile" name="file" accept=".pdf,application/pdf" />
+              <span class="helper-text">รองรับเฉพาะไฟล์ .pdf ขนาดไม่เกิน 5 MB (ระบบจะเปลี่ยนชื่อไฟล์เป็นเลขที่หนังสือ-เวลาอัตโนมัติ)</span>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="reset" id="createResetBtn" class="btn btn-secondary">ล้างข้อมูล</button>
+            <button type="submit" id="createSubmitBtn" class="btn btn-primary">บันทึกคำร้อง</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Requests List -->
+    <section class="card" aria-label="รายการคำร้องทั้งหมด">
+      <div class="card-header">
+        <h2 class="card-title">รายการคำร้องทั้งหมด</h2>
+        <div class="toolbar">
+          <div class="search-box">
+            <input type="text" id="searchInput" placeholder="ค้นหาจากเลขที่หนังสือ หรือวันที่รับหนังสือ..." aria-label="ค้นหาจากเลขที่หนังสือ หรือวันที่รับหนังสือ" />
+          </div>
+          <div class="filter-select">
+            <select id="statusFilter" aria-label="กรองตามสถานะ">
+              <option value="ทั้งหมด">สถานะ: ทั้งหมด</option>
+              <option value="รอดำเนินการ">รอดำเนินการ</option>
+              <option value="กำลังดำเนินการ">กำลังดำเนินการ</option>
+              <option value="เสร็จสิ้น">เสร็จสิ้น</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div id="tableContainer">
+        <div class="loading-state">
+          <span class="spinner"></span>กำลังโหลดข้อมูลคำร้อง...
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Edit Modal -->
+  <div id="editModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="editModalTitle">แก้ไขคำร้อง</h3>
+        <button type="button" id="editModalCloseBtn" class="modal-close" aria-label="ปิดหน้าต่าง">&times;</button>
+      </div>
+      <form id="editForm">
+        <div class="modal-body">
+          <input type="hidden" id="editId" />
+          <input type="hidden" id="editOldFilePath" />
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="editStudentCode">เลขที่หนังสือ <span class="required">*</span></label>
+              <input type="text" id="editStudentCode" required />
+            </div>
+            <div class="form-group">
+              <label for="editStudentName">วันที่รับหนังสือ <span class="required">*</span></label>
+              <input type="text" id="editStudentName" required />
+            </div>
+            <div class="form-group">
+              <label for="editRequestType">ชื่อเรื่อง <span class="required">*</span></label>
+              <input type="text" id="editRequestType" placeholder="ระบุชื่อเรื่องหนังสือ" required />
+            </div>
+            <div class="form-group">
+              <label for="editStatus">สถานะ <span class="required">*</span></label>
+              <select id="editStatus" required>
+                <option value="รอดำเนินการ">รอดำเนินการ</option>
+                <option value="กำลังดำเนินการ">กำลังดำเนินการ</option>
+                <option value="เสร็จสิ้น">เสร็จสิ้น</option>
+              </select>
+            </div>
+            <div class="form-group full-width">
+              <label for="editDetail">รายละเอียดคำร้อง</label>
+              <textarea id="editDetail"></textarea>
+            </div>
+            <div class="form-group full-width">
+              <label for="editFile">แนบไฟล์ PDF ใหม่ (ถ้าต้องการเปลี่ยน)</label>
+              <div id="editCurrentFileBox" class="current-file-box" style="display: none;">
+                <span>มีไฟล์แนบเดิมอยู่แล้ว</span>
+                <a id="editCurrentFileLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary">เปิดไฟล์เดิม</a>
+              </div>
+              <input type="file" id="editFile" accept=".pdf,application/pdf" />
+              <span class="helper-text">หากอัปโหลดไฟล์ใหม่ ระบบจะลบไฟล์เดิมออกจาก Storage ให้อัตโนมัติ (PDF ไม่เกิน 5 MB)</span>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="editCancelBtn" class="btn btn-secondary">ยกเลิก</button>
+          <button type="submit" id="editSubmitBtn" class="btn btn-primary">บันทึกการแก้ไข</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="deleteModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3 class="modal-title" id="deleteModalTitle">ยืนยันการลบคำร้อง</h3>
+        <button type="button" id="deleteModalCloseBtn" class="modal-close" aria-label="ปิดหน้าต่าง">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="deleteConfirmText">คุณต้องการลบคำร้องนี้ใช่หรือไม่? หากมีไฟล์แนบ ระบบจะลบไฟล์ออกจาก Storage ด้วย</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="deleteCancelBtn" class="btn btn-secondary">ยกเลิก</button>
+        <button type="button" id="deleteConfirmBtn" class="btn btn-danger">ยืนยันการลบ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script>
+    // =========================================================================
+    // การตั้งค่า Supabase (กรอกค่าจริงของโปรเจกต์คุณตรงนี้ก่อนใช้งาน)
+    // =========================================================================
+    const SUPABASE_URL = 'https://bmqfqiyqflyxymqhhxlp.supabase.co;
+    const SUPABASE_KEY = 'sb_publishable_P1zPzRcy3JnhivZBtf27eQ_1aJWJOmv';
+
+    const STORAGE_BUCKET = 'attachments';
+    const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
+
+    let supabaseClient = null;
+    let allRequests = [];
+    let pendingDeleteItem = null;
+
+    // DOM Elements
+    const alertBanner = document.getElementById('alertBanner');
+    const alertMessage = document.getElementById('alertMessage');
+    const alertCloseBtn = document.getElementById('alertCloseBtn');
+    const refreshBtn = document.getElementById('refreshBtn');
+
+    const countAll = document.getElementById('countAll');
+    const countPending = document.getElementById('countPending');
+    const countProgress = document.getElementById('countProgress');
+    const countDone = document.getElementById('countDone');
+
+    const createForm = document.getElementById('createForm');
+    const createStudentCode = document.getElementById('createStudentCode');
+    const createStudentName = document.getElementById('createStudentName');
+    const createRequestType = document.getElementById('createRequestType');
+    const createStatus = document.getElementById('createStatus');
+    const createDetail = document.getElementById('createDetail');
+    const createFile = document.getElementById('createFile');
+    const createSubmitBtn = document.getElementById('createSubmitBtn');
+
+    const searchInput = document.getElementById('searchInput');
+    const statusFilter = document.getElementById('statusFilter');
+    const tableContainer = document.getElementById('tableContainer');
+
+    // Edit Modal Elements
+    const editModalBackdrop = document.getElementById('editModalBackdrop');
+    const editModalCloseBtn = document.getElementById('editModalCloseBtn');
+    const editCancelBtn = document.getElementById('editCancelBtn');
+    const editForm = document.getElementById('editForm');
+    const editId = document.getElementById('editId');
+    const editOldFilePath = document.getElementById('editOldFilePath');
+    const editStudentCode = document.getElementById('editStudentCode');
+    const editStudentName = document.getElementById('editStudentName');
+    const editRequestType = document.getElementById('editRequestType');
+    const editStatus = document.getElementById('editStatus');
+    const editDetail = document.getElementById('editDetail');
+    const editFile = document.getElementById('editFile');
+    const editCurrentFileBox = document.getElementById('editCurrentFileBox');
+    const editCurrentFileLink = document.getElementById('editCurrentFileLink');
+    const editSubmitBtn = document.getElementById('editSubmitBtn');
+
+    // Delete Modal Elements
+    const deleteModalBackdrop = document.getElementById('deleteModalBackdrop');
+    const deleteModalCloseBtn = document.getElementById('deleteModalCloseBtn');
+    const deleteCancelBtn = document.getElementById('deleteCancelBtn');
+    const deleteConfirmBtn = document.getElementById('deleteConfirmBtn');
+    const deleteConfirmText = document.getElementById('deleteConfirmText');
+
+    const toastContainer = document.getElementById('toastContainer');
+
+    // Utilities
+    function showAlert(message, type = 'error') {
+      alertBanner.className = `alert show alert-${type}`;
+      alertMessage.textContent = message;
+    }
+
+    function hideAlert() {
+      alertBanner.className = 'alert';
+      alertMessage.textContent = '';
+    }
+
+    function showToast(message, type = 'success') {
+      const toast = document.createElement('div');
+      toast.className = `toast toast-${type}`;
+      toast.textContent = message;
+      toastContainer.appendChild(toast);
+      setTimeout(() => {
+        toast.remove();
+      }, 3500);
+    }
+
+    function escapeHtml(value) {
+      if (value === null || value === undefined) return '';
+      return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatThaiDate(isoString) {
+      if (!isoString) return '-';
+      const date = new Date(isoString);
+      if (Number.isNaN(date.getTime())) return '-';
+      return date.toLocaleString('th-TH', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+
+    function getStatusBadgeClass(status) {
+      if (status === 'รอดำเนินการ') return 'badge-pending';
+      if (status === 'กำลังดำเนินการ') return 'badge-progress';
+      if (status === 'เสร็จสิ้น') return 'badge-done';
+      return 'badge-pending';
+    }
+
+    function formatSupabaseError(prefix, error) {
+      if (!error) return prefix;
+      const details = [error.message, error.details, error.hint].filter(Boolean).join(' | ');
+      return details ? `${prefix}: ${details}` : prefix;
+    }
+
+    function validatePdfFile(file) {
+      if (!file) return null;
+      const isPdfMime = file.type === 'application/pdf';
+      const isPdfExt = file.name.toLowerCase().endsWith('.pdf');
+      if (!isPdfMime && !isPdfExt) {
+        return 'กรุณาเลือกไฟล์ PDF เท่านั้น (.pdf)';
+      }
+      if (file.size > MAX_FILE_SIZE) {
+        return 'ขนาดไฟล์เกิน 5 MB กรุณาเลือกไฟล์ที่มีขนาดไม่เกิน 5 MB';
+      }
+      return null;
+    }
+
+    function buildStorageFileName(studentCode) {
+      const cleanCode = String(studentCode || '')
+        .trim()
+        .replace(/[^a-zA-Z0-9_-]/g, '');
+      const prefix = cleanCode || 'student';
+      return `${prefix}-${Date.now()}.pdf`;
+    }
+
+    function getPublicFileUrl(filePath) {
+      if (!filePath || !supabaseClient) return '';
+      const { data } = supabaseClient.storage.from(STORAGE_BUCKET).getPublicUrl(filePath);
+      return data?.publicUrl || '';
+    }
+
+    function setButtonLoading(btn, isLoading, loadingText, defaultText) {
+      btn.disabled = isLoading;
+      if (isLoading) {
+        btn.innerHTML = `<span class="spinner spinner-sm"></span>${escapeHtml(loadingText)}`;
+      } else {
+        btn.textContent = defaultText;
+      }
+    }
+
+    // Check Config & Initialize Supabase
+    function initSupabase() {
+      if (!SUPABASE_URL || !SUPABASE_URL.startsWith('https://') || !SUPABASE_KEY) {
+        showAlert(
+          'ยังไม่ได้ตั้งค่า SUPABASE_URL (ต้องขึ้นต้นด้วย https://) หรือ SUPABASE_KEY กรุณาแก้ไขค่าตัวแปรด้านบนของไฟล์ index.html ก่อนใช้งาน',
+          'warning'
+        );
+        tableContainer.innerHTML = '<div class="empty-state">กรุณาตั้งค่าการเชื่อมต่อ Supabase ที่ด้านบนของโค้ดก่อนใช้งาน</div>';
+        return false;
+      }
+
+      if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+        showAlert('ไม่สามารถโหลดไลบรารี supabase-js จาก CDN ได้ กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ต', 'error');
+        tableContainer.innerHTML = '<div class="empty-state">โหลดไลบรารี Supabase ไม่สำเร็จ</div>';
+        return false;
+      }
+
+      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      return true;
+    }
+
+    // Fetch Requests
+    async function loadRequests() {
+      if (!supabaseClient) return;
+      hideAlert();
+      tableContainer.innerHTML = '<div class="loading-state"><span class="spinner"></span>กำลังโหลดข้อมูลคำร้อง...</div>';
+
+      try {
+        const { data, error } = await supabaseClient
+          .from('requests')
+          .select('id, student_code, student_name, request_type, detail, status, file_path, created_at')
+          .order('created_at', { ascending: false });
+
+        if (error) {
+          throw error;
+        }
+
+        allRequests = Array.isArray(data) ? data : [];
+        updateSummaryCards();
+        renderTable();
+      } catch (err) {
+        const msg = formatSupabaseError('เกิดข้อผิดพลาดในการโหลดข้อมูลคำร้อง', err);
+        showAlert(msg, 'error');
+        tableContainer.innerHTML = `<div class="empty-state">${escapeHtml(msg)}</div>`;
+      }
+    }
+
+    function updateSummaryCards() {
+      countAll.textContent = allRequests.length;
+      countPending.textContent = allRequests.filter((r) => r.status === 'รอดำเนินการ').length;
+      countProgress.textContent = allRequests.filter((r) => r.status === 'กำลังดำเนินการ').length;
+      countDone.textContent = allRequests.filter((r) => r.status === 'เสร็จสิ้น').length;
+    }
+
+    function getFilteredRequests() {
+      const keyword = searchInput.value.trim().toLowerCase();
+      const status = statusFilter.value;
+
+      return allRequests.filter((item) => {
+        const matchesStatus = status === 'ทั้งหมด' || item.status === status;
+        const code = (item.student_code || '').toLowerCase();
+        const name = (item.student_name || '').toLowerCase();
+        const matchesKeyword = !keyword || code.includes(keyword) || name.includes(keyword);
+        return matchesStatus && matchesKeyword;
+      });
+    }
+
+    function renderTable() {
+      const rows = getFilteredRequests();
+
+      if (rows.length === 0) {
+        const emptyText = allRequests.length === 0
+          ? 'ยังไม่มีข้อมูลคำร้องในระบบ'
+          : 'ไม่พบคำร้องที่ตรงกับเงื่อนไขการค้นหาหรือตัวกรอง';
+        tableContainer.innerHTML = `<div class="empty-state">${escapeHtml(emptyText)}</div>`;
+        return;
+      }
+
+      const tableRowsHtml = rows.map((row) => {
+        const publicUrl = row.file_path ? getPublicFileUrl(row.file_path) : '';
+        const fileCellHtml = publicUrl
+          ? `<a href="${escapeHtml(publicUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary">เปิดไฟล์</a>`
+          : '<span style="color: var(--text-muted);">-</span>';
+
+        return `
+          <tr>
+            <td class="nowrap"><strong>${escapeHtml(row.student_code)}</strong></td>
+            <td>${escapeHtml(row.student_name)}</td>
+            <td class="nowrap">${escapeHtml(row.request_type)}</td>
+            <td class="detail-cell">${escapeHtml(row.detail || '-')}</td>
+            <td class="nowrap">
+              <span class="badge ${getStatusBadgeClass(row.status)}">${escapeHtml(row.status)}</span>
+            </td>
+            <td class="nowrap">${fileCellHtml}</td>
+            <td class="nowrap">${escapeHtml(formatThaiDate(row.created_at))}</td>
+            <td>
+              <div class="row-actions">
+                <button type="button" class="btn btn-sm btn-secondary edit-btn" data-id="${escapeHtml(row.id)}">แก้ไข</button>
+                <button type="button" class="btn btn-sm btn-outline-danger delete-btn" data-id="${escapeHtml(row.id)}">ลบ</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      tableContainer.innerHTML = `
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>เลขที่หนังสือ</th>
+                <th>วันที่รับหนังสือ</th>
+                <th>ชื่อเรื่อง</th>
+                <th>รายละเอียด</th>
+                <th>สถานะ</th>
+                <th>ไฟล์แนบ</th>
+                <th>วันที่ยื่น</th>
+                <th>จัดการ</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${tableRowsHtml}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    // Upload PDF to Storage
+    async function uploadPdfFile(file, studentCode) {
+      const fileName = buildStorageFileName(studentCode);
+      const { data, error } = await supabaseClient.storage
+        .from(STORAGE_BUCKET)
+        .upload(fileName, file, {
+          contentType: 'application/pdf',
+          upsert: false
+        });
+
+      if (error) {
+        throw error;
+      }
+
+      return data?.path || fileName;
+    }
+
+    // Create Request
+    createForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!supabaseClient) {
+        showAlert('กรุณาตั้งค่าการเชื่อมต่อ Supabase ก่อนบันทึกข้อมูล', 'warning');
+        return;
+      }
+
+      hideAlert();
+      const studentCode = createStudentCode.value.trim();
+      const studentName = createStudentName.value.trim();
+      const requestType = createRequestType.value;
+      const status = createStatus.value;
+      const detail = createDetail.value.trim();
+      const file = createFile.files[0] || null;
+
+      if (!studentCode || !studentName) {
+        showAlert('กรุณากรอกเลขที่หนังสือ วันที่รับหนังสือ และชื่อเรื่องให้ครบถ้วน', 'error');
+        return;
+      }
+
+      const fileError = validatePdfFile(file);
+      if (fileError) {
+        showAlert(fileError, 'error');
+        return;
+      }
+
+      const loadingLabel = file ? 'กำลังอัปโหลดไฟล์และบันทึก...' : 'กำลังบันทึกคำร้อง...';
+      setButtonLoading(createSubmitBtn, true, loadingLabel, 'บันทึกคำร้อง');
+
+      try {
+        let uploadedPath = null;
+        if (file) {
+          uploadedPath = await uploadPdfFile(file, studentCode);
+        }
+
+        const { error: insertError } = await supabaseClient
+          .from('requests')
+          .insert([{
+            student_code: studentCode,
+            student_name: studentName,
+            request_type: requestType,
+            detail: detail || null,
+            status: status,
+            file_path: uploadedPath
+          }]);
+
+        if (insertError) {
+          if (uploadedPath) {
+            await supabaseClient.storage.from(STORAGE_BUCKET).remove([uploadedPath]);
+          }
+          throw insertError;
+        }
+
+        createForm.reset();
+        showToast('บันทึกคำร้องเรียบร้อยแล้ว', 'success');
+        await loadRequests();
+      } catch (err) {
+        const msg = formatSupabaseError('ไม่สามารถบันทึกคำร้องได้', err);
+        showAlert(msg, 'error');
+      } finally {
+        setButtonLoading(createSubmitBtn, false, '', 'บันทึกคำร้อง');
+      }
+    });
+
+    // Open Edit Modal
+    function openEditModal(item) {
+      editId.value = item.id;
+      editOldFilePath.value = item.file_path || '';
+      editStudentCode.value = item.student_code || '';
+      editStudentName.value = item.student_name || '';
+      editRequestType.value = item.request_type || '';
+      editStatus.value = item.status || 'รอดำเนินการ';
+      editDetail.value = item.detail || '';
+      editFile.value = '';
+
+      if (item.file_path) {
+        editCurrentFileLink.href = getPublicFileUrl(item.file_path);
+        editCurrentFileBox.style.display = 'flex';
+      } else {
+        editCurrentFileBox.style.display = 'none';
+      }
+
+      editModalBackdrop.classList.add('show');
+    }
+
+    function closeEditModal() {
+      editModalBackdrop.classList.remove('show');
+      editForm.reset();
+    }
+
+    // Submit Edit
+    editForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!supabaseClient) return;
+
+      hideAlert();
+      const id = editId.value;
+      const oldFilePath = editOldFilePath.value;
+      const studentCode = editStudentCode.value.trim();
+      const studentName = editStudentName.value.trim();
+      const requestType = editRequestType.value;
+      const status = editStatus.value;
+      const detail = editDetail.value.trim();
+      const newFile = editFile.files[0] || null;
+
+      if (!studentCode || !studentName) {
+        showAlert('กรุณากรอกเลขที่หนังสือ วันที่รับหนังสือ และชื่อเรื่องให้ครบถ้วน', 'error');
+        return;
+      }
+
+      const fileError = validatePdfFile(newFile);
+      if (fileError) {
+        showAlert(fileError, 'error');
+        return;
+      }
+
+      const loadingLabel = newFile ? 'กำลังอัปโหลดไฟล์ใหม่และบันทึก...' : 'กำลังบันทึกการแก้ไข...';
+      setButtonLoading(editSubmitBtn, true, loadingLabel, 'บันทึกการแก้ไข');
+
+      try {
+        let finalFilePath = oldFilePath || null;
+
+        if (newFile) {
+          finalFilePath = await uploadPdfFile(newFile, studentCode);
+        }
+
+        const { error: updateError } = await supabaseClient
+          .from('requests')
+          .update({
+            student_code: studentCode,
+            student_name: studentName,
+            request_type: requestType,
+            detail: detail || null,
+            status: status,
+            file_path: finalFilePath
+          })
+          .eq('id', id);
+
+        if (updateError) {
+          if (newFile && finalFilePath) {
+            await supabaseClient.storage.from(STORAGE_BUCKET).remove([finalFilePath]);
+          }
+          throw updateError;
+        }
+
+        if (newFile && oldFilePath) {
+          const { error: removeOldError } = await supabaseClient.storage
+            .from(STORAGE_BUCKET)
+            .remove([oldFilePath]);
+
+          if (removeOldError) {
+            showToast(formatSupabaseError('อัปเดตสำเร็จ แต่ลบไฟล์เดิมไม่สำเร็จ', removeOldError), 'error');
+          }
+        }
+
+        closeEditModal();
+        showToast('แก้ไขคำร้องเรียบร้อยแล้ว', 'success');
+        await loadRequests();
+      } catch (err) {
+        const msg = formatSupabaseError('ไม่สามารถแก้ไขคำร้องได้', err);
+        showAlert(msg, 'error');
+      } finally {
+        setButtonLoading(editSubmitBtn, false, '', 'บันทึกการแก้ไข');
+      }
+    });
+
+    // Open Delete Modal
+    function openDeleteModal(item) {
+      pendingDeleteItem = item;
+      deleteConfirmText.textContent = `คุณต้องการลบรายการเลขที่หนังสือ "${item.student_code}" (วันที่รับ ${item.student_name}) ใช่หรือไม่? หากมีไฟล์แนบ ระบบจะลบไฟล์ออกจาก Storage ด้วย`;
+      deleteModalBackdrop.classList.add('show');
+    }
+
+    function closeDeleteModal() {
+      pendingDeleteItem = null;
+      deleteModalBackdrop.classList.remove('show');
+    }
+
+    // Confirm Delete
+    deleteConfirmBtn.addEventListener('click', async () => {
+      if (!supabaseClient || !pendingDeleteItem) return;
+
+      hideAlert();
+      const itemToDelete = pendingDeleteItem;
+      setButtonLoading(deleteConfirmBtn, true, 'กำลังลบ...', 'ยืนยันการลบ');
+
+      try {
+        if (itemToDelete.file_path) {
+          const { error: storageError } = await supabaseClient.storage
+            .from(STORAGE_BUCKET)
+            .remove([itemToDelete.file_path]);
+
+          if (storageError) {
+            throw storageError;
+          }
+        }
+
+        const { error: deleteError } = await supabaseClient
+          .from('requests')
+          .delete()
+          .eq('id', itemToDelete.id);
+
+        if (deleteError) {
+          throw deleteError;
+        }
+
+        closeDeleteModal();
+        showToast('ลบคำร้องเรียบร้อยแล้ว', 'success');
+        await loadRequests();
+      } catch (err) {
+        const msg = formatSupabaseError('ไม่สามารถลบคำร้องได้', err);
+        showAlert(msg, 'error');
+      } finally {
+        setButtonLoading(deleteConfirmBtn, false, '', 'ยืนยันการลบ');
+      }
+    });
+
+    // Table Action Delegation
+    tableContainer.addEventListener('click', (e) => {
+      const editBtn = e.target.closest('.edit-btn');
+      if (editBtn) {
+        const id = editBtn.getAttribute('data-id');
+        const item = allRequests.find((r) => String(r.id) === String(id));
+        if (item) openEditModal(item);
+        return;
+      }
+
+      const deleteBtn = e.target.closest('.delete-btn');
+      if (deleteBtn) {
+        const id = deleteBtn.getAttribute('data-id');
+        const item = allRequests.find((r) => String(r.id) === String(id));
+        if (item) openDeleteModal(item);
+      }
+    });
+
+    // Event Listeners
+    alertCloseBtn.addEventListener('click', hideAlert);
+    refreshBtn.addEventListener('click', loadRequests);
+    searchInput.addEventListener('input', renderTable);
+    statusFilter.addEventListener('change', renderTable);
+
+    editModalCloseBtn.addEventListener('click', closeEditModal);
+    editCancelBtn.addEventListener('click', closeEditModal);
+    editModalBackdrop.addEventListener('click', (e) => {
+      if (e.target === editModalBackdrop) closeEditModal();
+    });
+
+    deleteModalCloseBtn.addEventListener('click', closeDeleteModal);
+    deleteCancelBtn.addEventListener('click', closeDeleteModal);
+    deleteModalBackdrop.addEventListener('click', (e) => {
+      if (e.target === deleteModalBackdrop) closeDeleteModal();
+    });
+
+    // Boot
+    window.addEventListener('DOMContentLoaded', () => {
+      if (initSupabase()) {
+        loadRequests();
+      }
+    });
+  </script>
+</body>
+</html>
